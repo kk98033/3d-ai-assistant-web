@@ -1,0 +1,62 @@
+/* 底部欄位設計 */
+.bottom-bar {
+    position: fixed;
+    bottom: 0;
+    /* 固定在底部 */
+    left: 0;
+    width: 100%;
+    /* 占滿整個寬度 */
+    height: 25%;
+    /* 占據視窗的 25% 高度，顯得更大 */
+    background-color: #2d2d2d;
+    /* 底部背景顏色 */
+    display: flex;
+    justify-content: center;
+    /* 水平置中 */
+    align-items: center;
+    /* 垂直置中 */
+    box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.3);
+    /* 輕微的陰影效果 */
+}
+
+/* 語音按鈕設置 */
+.voice-button {
+    background-color: #4f9a94;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    padding: 40px;
+    /* 語音按鈕的內間距增大 */
+    cursor: pointer;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    /* 輕微的陰影效果 */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background-color 0.3s, transform 0.3s;
+    /* 增加變化動畫 */
+}
+
+.voice-button:hover {
+    background-color: #3a756e;
+    /* 滑鼠懸停時變色 */
+}
+
+.voice-button.recording {
+    background-color: #e74c3c;
+    animation: pulse-border 1s infinite;
+}
+
+@keyframes pulse-border {
+    0% {
+        box-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+    }
+
+    50% {
+        box-shadow: 0 0 20px rgba(231, 76, 60, 0.7);
+    }
+
+    100% {
+        box-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+    }
+}

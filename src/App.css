@@ -1,0 +1,47 @@
+/* 禁用全局滾動 */
+body, html, .App {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden; /* 禁用滾動 */
+}
+
+/* 隱藏滾動條 */
+body::-webkit-scrollbar, html::-webkit-scrollbar, .App::-webkit-scrollbar {
+  display: none;
+}
+
+body, html, .App {
+  -ms-overflow-style: none; /* IE 和 Edge */
+  scrollbar-width: none;    /* Firefox */
+}
+
+/* 全螢幕切換按鈕樣式 */
+.fullscreen-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.3s, transform 0.2s;
+}
+
+.fullscreen-toggle:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.fullscreen-toggle:active {
+  transform: scale(0.95);
+}
