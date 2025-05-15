@@ -40,7 +40,7 @@ function MainApp() {
             </button>
             <VRMViewer />
             <ChatBox />
-            <QuickQuestions />
+            {/* <QuickQuestions /> */}
             <BottomBar />
         </div>
     );

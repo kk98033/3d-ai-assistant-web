@@ -3,7 +3,9 @@ let instance = null;
 
 export class AnimationSystem {
     constructor(loadAnimation, loadVRMAnimation) {
+        console.log('[AnimationSystem DEBUG] constructor');
         if (instance) return instance; // 單例模式，確保只初始化一次
+        console.log('[AnimationSystem DEBUG] constructor START');
         instance = this;
 
         this.loadAnimation = loadAnimation;
@@ -11,6 +13,9 @@ export class AnimationSystem {
         this.currentAnimation = null; // 當前播放的動畫名稱
         this.specialAnimationTimer = null; // 特殊待機動畫的計時器
         this.isSpecialAnimationPaused = false; // 控制特殊動畫的暫停狀態
+
+        this.hasStarted = false;
+        // this.idleLoopStarted = false;
 
         // 預定義動畫
         this.animations = {
@@ -30,6 +35,7 @@ export class AnimationSystem {
     }
 
     async playAnimation(name) {
+        console.log(`[AnimationSystem DEBUG] playAnimation(${name})`);
         const animationSteps = this.animations[name];
         if (!animationSteps) {
             console.error(`[AnimationSystem] 動畫 "${name}" 未定義`);
@@ -50,6 +56,7 @@ export class AnimationSystem {
         this.stopCurrentAnimation(); // 停止當前動畫
 
         for (const step of animationSteps) {
+            console.log(`[AnimationSystem DEBUG] step = ${step.action}`);
             try {
                 console.log(`[AnimationSystem] 撥放動畫步驟: ${step.action}`);
 
@@ -99,7 +106,13 @@ export class AnimationSystem {
     }
 
     playIdleWithSpecialAnimations() {
-        this.stopSpecialAnimations(); // 停止可能已有的特殊動畫
+        // if (this.idleLoopStarted) {
+        //     console.log('[AnimationSystem] 特殊待機動畫循環已啟動，略過');
+        //     return;
+        // }
+
+        // this.idleLoopStarted = true;
+        this.stopSpecialAnimations(); // 保險
         this.isSpecialAnimationPaused = false;
         console.log('[AnimationSystem] 啟動特殊待機動畫循環');
 
@@ -182,7 +195,36 @@ export class AnimationSystem {
     }
 
     playStartWithIdleAndSpecialAnimations() {
+        console.log('[AnimationSystem DEBUG] playStartWithIdleAndSpecialAnimations()');
+        // if (this.hasStarted) {
+        //     console.log('[AnimationSystem] 起始動畫已經播放過，略過');
+        //     return;
+        // }
+
+        this.hasStarted = true;
         console.log('[AnimationSystem] 撥放起始動畫並進入特殊待機循環');
         this.playAnimation('start');
     }
+
+    dispose() {
+        console.log('[AnimationSystem DEBUG] dispose() 執行中');
+        if (this.specialAnimationTimer) {
+            clearTimeout(this.specialAnimationTimer);
+            this.specialAnimationTimer = null;
+        }
+
+        // 終止 any animation loading queue
+        this.isSpecialAnimationPaused = true;
+        this.hasStarted = false;
+        this.currentAnimation = null;
+    }
+}
+
+export function createAnimationSystem(loadAnimation, loadVRMAnimation) {
+    return new AnimationSystem(loadAnimation, loadVRMAnimation);
+}
+
+export function resetAnimationSystemSingleton() {
+    console.log('[AnimationSystem] 重設 singleton');
+    instance = null;
 }

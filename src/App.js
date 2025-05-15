@@ -7,13 +7,16 @@ import BottomBar from './components/BottomBar';
 import QuickQuestions from './components/QuickQuestions';
 import LoadingOverlay from './components/LoadingOverlay';
 import { AnimationSystem } from './utils/AnimationSystem';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { useLoading } from './components/LoadingContext';
 import { VRMProvider } from './context/VRMContext';
 import { ChatProvider, useChat } from './context/ChatContext';
 import './App.css';
 import HomeScreen from './components/HomeScreen';
 import MainApp from './components/MainApp';
+import FAQPage from './components/FAQPage';
+import FlowPage from './components/FlowPage';
+import WebsitePage from './components/WebsitePage';
 
 
 function App() {
@@ -66,12 +69,17 @@ function App() {
         }
     }, []);
 
+    const location = useLocation();
+
     return (
         <ChatProvider>
             <VRMProvider>
                 <Routes>
                     <Route path='/' element={<HomeScreen />} />
-                    <Route path='/app' element={<MainApp />} />
+                    <Route path='/app' element={<MainApp key={location.pathname} />} />
+                    <Route path="/faq" element={<FAQPage />} />
+                    <Route path="/flow" element={<FlowPage />} />
+                    <Route path="/website" element={<WebsitePage />} />
                 </Routes>
             </VRMProvider>
         </ChatProvider>

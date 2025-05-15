@@ -16,13 +16,14 @@ import './VRMViewer.css';
 
 
 // 引入背景圖片
-import backgroundImage from '../assets/images/background.jpg';
+import backgroundImage from '../assets/images/background-3.jpg';
 import { syncMouthAnimation } from '../utils/syncMouthAnimation';
 import { useVRM } from '../context/VRMContext';
 import { applyFBXAnimation } from '../utils/animationUtils';
 import { VRMAnimationLoaderPlugin, VRMLookAtQuaternionProxy } from '@pixiv/three-vrm-animation';
-import { AnimationSystem } from '../utils/AnimationSystem';
+import { AnimationSystem, createAnimationSystem, resetAnimationSystemSingleton } from '../utils/AnimationSystem';
 import { useChat } from '../context/ChatContext';
+import AssistantUI from './AssistantUI';
 
 // export const playProcessedAudioWithMouthAnimation = (audioUrl) => {
 //     if (!currentVrmRef.current) {
@@ -53,17 +54,40 @@ const VRMViewer = () => {
     const { clearMessages } = useChat(); // 使用 clearMessages 函數
 
     const modelLoadedRef = useRef(false); // 防止模型重複加載
+    const hasPlayedStartAnimation = useRef(false);
 
-    const animationSystem = new AnimationSystem(loadAnimation, loadVRMAnimation);
+    // const animationSystem = new AnimationSystem(loadAnimation, loadVRMAnimation);
+    const animationSystemRef = useRef(null);
+    const hasStartedRef = useRef(false);
 
+    useEffect(() => {
+        console.log('[AnimationSystem DEBUG] VRMViewer mounted，創建 AnimationSystem');
+
+        animationSystemRef.current = createAnimationSystem(loadAnimation, loadVRMAnimation);
+
+        if (!hasStartedRef.current) {
+            animationSystemRef.current.playStartWithIdleAndSpecialAnimations();
+            hasStartedRef.current = true;
+        }
+
+        return () => {
+            console.log('[AnimationSystem DEBUG] VRMViewer unmounted，執行 dispose');
+            animationSystemRef.current?.dispose();
+            animationSystemRef.current = null;
+            hasStartedRef.current = false;
+
+            // 若你需要重設 singleton，可以加入這行：
+            // resetAnimationSystemSingleton();
+        };
+    }, []);
 
     const imageList = [
-        '/images/1.JPG',
-        '/images/2.gif',
-        '/images/3.jpg',
-        '/images/4.JPG',
-        '/images/5.PNG',
-        '/images/6.jpg',
+        // '/images/1.JPG',
+        // '/images/2.gif',
+        // '/images/3.jpg',
+        // '/images/4.JPG',
+        // '/images/5.PNG',
+        // '/images/6.jpg',
     ];
 
     const [bgImageIndex, setBgImageIndex] = useState(-1); // 初始值為 -1，表示使用初始背景圖片
@@ -149,21 +173,6 @@ const VRMViewer = () => {
         scene.add(modelContainer);
         modelContainerRef.current = modelContainer;
 
-        // 啟動畫面渲染
-        const animate = () => {
-            requestAnimationFrame(animate);
-            const deltaTime = clockRef.current.getDelta();
-            if (mixerRef.current) {
-                mixerRef.current.update(deltaTime);
-            }
-            if (currentVrmRef.current) {
-                currentVrmRef.current.update(deltaTime);
-            }
-            composer.render();
-        };
-
-        animate();
-
         // 監聽滑鼠移動事件
         const handleMouseMove = (event) => {
             // 動態更新 LookAt 目標位置
@@ -189,7 +198,7 @@ const VRMViewer = () => {
         // 清理資源
         return () => {
             window.removeEventListener('resize', handleResize);
-            if (rendererRef.current) {
+            if (rendererRef.current && mountRef.current?.contains(rendererRef.current.domElement)) {
                 rendererRef.current.dispose();
                 mountRef.current.removeChild(rendererRef.current.domElement);
             }
@@ -206,11 +215,39 @@ const VRMViewer = () => {
             }
             if (mixerRef.current) {
                 mixerRef.current.stopAllAction();
-                mixerRef.current.uncacheRoot(currentVrmRef.current?.scene);
+                const scene = currentVrmRef.current?.scene;
+                if (scene) {
+                    try {
+                        mixerRef.current.uncacheRoot(scene);
+                    } catch (err) {
+                        console.warn('uncacheRoot failed:', err);
+                    }
+                }
                 mixerRef.current = null;
             }
         };
     }, []); // 空依賴陣列，僅在組件掛載時運行一次
+
+    useEffect(() => {
+        let animationId = null;
+
+        const animate = () => {
+            animationId = requestAnimationFrame(animate);
+            const deltaTime = clockRef.current.getDelta();
+            if (mixerRef.current) mixerRef.current.update(deltaTime);
+            if (currentVrmRef.current) currentVrmRef.current.update(deltaTime);
+            composerRef.current.render();
+        };
+
+        animate();
+
+        return () => {
+            if (animationId !== null) {
+                cancelAnimationFrame(animationId);
+                console.log('[VRMViewer DEBUG] 已取消動畫迴圈');
+            }
+        };
+    }, []);
 
     // 加載 VRM 模型
     useEffect(() => {
@@ -298,7 +335,10 @@ const VRMViewer = () => {
                 // loadVRMAnimation('animations/vrma/VRMA_02.vrma');
 
                 // 開始播放起始動畫，接續待機動畫與特別動畫
-                animationSystem.playStartWithIdleAndSpecialAnimations();
+                if (!hasPlayedStartAnimation.current) {
+                    animationSystemRef.current?.playStartWithIdleAndSpecialAnimations();
+                    hasPlayedStartAnimation.current = true;
+                }
 
                 // 自動加載默認動畫
                 // loadAnimation('/animations/Talking.fbx');
@@ -313,10 +353,16 @@ const VRMViewer = () => {
 
         // 清理資源（如果需要）
         return () => {
-            if (currentVrmRef.current) {
-                modelContainerRef.current.remove(currentVrmRef.current.scene);
-                VRMUtils.deepDispose(currentVrmRef.current.scene);
+            console.log('[AnimationSystem DEBUG] VRMViewer unmounted，執行 dispose');
+            animationSystemRef.current?.dispose();
+            try {
+                if (currentVrmRef.current?.scene && modelContainerRef.current) {
+                    modelContainerRef.current.remove(currentVrmRef.current.scene);
+                    VRMUtils.deepDispose(currentVrmRef.current.scene);
+                }
                 currentVrmRef.current = null;
+            } catch (err) {
+                console.log('VRM unload error:', err);
             }
         };
     }, []); // 空依賴陣列，僅在組件掛載時運行一次
@@ -369,6 +415,9 @@ const VRMViewer = () => {
 
     return (
         <div>
+            <div className="vrm-container">
+                <AssistantUI />
+            </div>
             {/* 更改背景按鈕 */}
             <button
                 onClick={cycleToNextImage}
