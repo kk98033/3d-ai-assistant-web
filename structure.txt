@@ -1,0 +1,32 @@
+.
+├── README.md
+├── package-lock.json
+├── package.json
+├── public
+│   ├── animations
+│   ├── favicon.ico
+│   ├── images
+│   ├── index.html
+│   ├── logo192.png
+│   ├── logo512.png
+│   ├── manifest.json
+│   ├── models
+│   └── robots.txt
+├── src
+│   ├── App.css
+│   ├── App.js
+│   ├── App.test.js
+│   ├── api
+│   ├── assets
+│   ├── components
+│   ├── context
+│   ├── index.css
+│   ├── index.js
+│   ├── logo.svg
+│   ├── reportWebVitals.js
+│   ├── setupProxy.js
+│   ├── setupTests.js
+│   └── utils
+└── structure.txt
+
+11 directories, 19 files

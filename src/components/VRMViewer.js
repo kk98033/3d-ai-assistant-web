@@ -10,7 +10,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
 import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader';
 import { controlBlendShapes } from './controlBlendShapes';
-import ExpressionControls from './ExpressionControls'; 
+import ExpressionControls from './ExpressionControls';
 import { FaImage, FaUndo, FaRedo, FaTrash } from 'react-icons/fa';
 import './VRMViewer.css';
 
@@ -46,7 +46,7 @@ const VRMViewer = () => {
     const rendererRef = useRef(null);
     const composerRef = useRef(null);
     const controlsRef = useRef(null);
-    const lookAtTarget = useRef(new THREE.Object3D()); 
+    const lookAtTarget = useRef(new THREE.Object3D());
     const clockRef = useRef(new THREE.Clock());
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -75,7 +75,7 @@ const VRMViewer = () => {
             return newIndex;
         });
     };
-    
+
     // 初始化 Three.js
     useEffect(() => {
         console.log('初始化 Three.js 的 useEffect 被調用');
@@ -113,7 +113,7 @@ const VRMViewer = () => {
         });
         if (!renderer.capabilities.isWebGL2) {
             console.warn('當前瀏覽器不支持 WebGL 2，渲染效果可能會受限');
-        }        renderer.setSize(window.innerWidth, window.innerHeight);
+        } renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(window.devicePixelRatio);
         rendererRef.current = renderer;
         mountRef.current.appendChild(renderer.domElement);
@@ -401,8 +401,8 @@ const VRMViewer = () => {
             >
                 <FaRedo size={20} />
             </button>
-            
-             {/* 清除 ChatBox 按鈕 */}
+
+            {/* 清除 ChatBox 按鈕 */}
             <button
                 onClick={clearMessages}
                 className="button-style clear-chat-button"

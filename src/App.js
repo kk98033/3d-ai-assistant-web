@@ -5,12 +5,15 @@ import VRMViewer from './components/VRMViewer';
 import ChatBox from './components/ChatBox';
 import BottomBar from './components/BottomBar';
 import QuickQuestions from './components/QuickQuestions';
-import { useLoading } from './components/LoadingContext';
 import LoadingOverlay from './components/LoadingOverlay';
+import { AnimationSystem } from './utils/AnimationSystem';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { useLoading } from './components/LoadingContext';
 import { VRMProvider } from './context/VRMContext';
 import { ChatProvider, useChat } from './context/ChatContext';
 import './App.css';
-import { AnimationSystem } from './utils/AnimationSystem';
+import HomeScreen from './components/HomeScreen';
+import MainApp from './components/MainApp';
 
 
 function App() {
@@ -66,19 +69,10 @@ function App() {
     return (
         <ChatProvider>
             <VRMProvider>
-                <div className="App">
-                    {isLoading && <LoadingOverlay show={isLoading} />}
-                    <button
-                        onClick={isFullScreen ? exitFullScreen : requestFullScreen}
-                        className="fullscreen-toggle"
-                    >
-                        {isFullScreen ? <FaCompress size={20} /> : <FaExpand size={20} />}
-                    </button>
-                    <VRMViewer />
-                    <ChatBox />
-                    <QuickQuestions />
-                    <BottomBar />
-                </div>
+                <Routes>
+                    <Route path='/' element={<HomeScreen />} />
+                    <Route path='/app' element={<MainApp />} />
+                </Routes>
             </VRMProvider>
         </ChatProvider>
     );

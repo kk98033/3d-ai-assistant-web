@@ -21,7 +21,7 @@ export class AnimationSystem {
                 { action: '/animations/Talking.fbx', type: 'fbx', duration: Infinity },
             ],
             start: [
-                { action: 'animations/vrma/VRMA_02.vrma', type: 'vrma', duration: 7000 },
+                { action: 'animations/vrma/VRMA_02.vrma', type: 'vrma', duration: 7500 },
                 { action: '/animations/idle.fbx', type: 'fbx', duration: Infinity },
             ],
         };
@@ -52,7 +52,7 @@ export class AnimationSystem {
         for (const step of animationSteps) {
             try {
                 console.log(`[AnimationSystem] 撥放動畫步驟: ${step.action}`);
-                
+
                 // 判斷是否是 idle 動畫步驟
                 console.log(name)
                 if (name === 'idle' || step.action === '/animations/idle.fbx') {
@@ -62,7 +62,7 @@ export class AnimationSystem {
                     console.log('[AnimationSystem] 暫停特殊動畫計時器 (步驟)');
                     this.pauseSpecialAnimations();
                 }
-        
+
                 if (step.type === 'fbx') {
                     await this.loadAnimation(step.action);
                 } else if (step.type === 'vrma') {
@@ -70,7 +70,7 @@ export class AnimationSystem {
                 } else {
                     console.error(`[AnimationSystem] 未知的動畫類型: ${step.type}`);
                 }
-        
+
                 if (step.duration !== Infinity) {
                     console.log(`[AnimationSystem] 等待 ${step.duration} 毫秒`);
                     await new Promise((resolve) => setTimeout(resolve, step.duration));
@@ -82,7 +82,7 @@ export class AnimationSystem {
                 console.error(`[AnimationSystem] 撥放動畫步驟時發生錯誤: ${error}`);
             }
         }
-        
+
 
         console.log(`[AnimationSystem] 動畫 "${name}" 撥放結束`);
 
@@ -118,7 +118,7 @@ export class AnimationSystem {
                 return;
             }
 
-            const randomDelay = Math.random() * (20000 - 10000) + 10000; // 隨機間隔 10 到 20 秒
+            const randomDelay = Math.random() * (600000 - 300000) + 300000; // 隨機間隔 5 到 10 分鐘
             console.log(`[AnimationSystem] 設置計時器等待 ${randomDelay} 毫秒`);
 
             this.specialAnimationTimer = setTimeout(async () => {
@@ -130,7 +130,7 @@ export class AnimationSystem {
                 // 隨機選擇一個特別待機動畫
                 const randomAnimation =
                     specialAnimations[
-                        Math.floor(Math.random() * specialAnimations.length)
+                    Math.floor(Math.random() * specialAnimations.length)
                     ];
                 console.log(`[AnimationSystem] 撥放特別待機動畫: ${randomAnimation.action}`);
 
@@ -176,8 +176,8 @@ export class AnimationSystem {
         console.log('[AnimationSystem] 恢復特殊待機動畫');
         console.log('[AnimationSystem] Current Animaton: ', this.currentAnimation);
         // if (this.currentAnimation === 'idle') {
-            this.isSpecialAnimationPaused = false;
-            this.playIdleWithSpecialAnimations();
+        this.isSpecialAnimationPaused = false;
+        this.playIdleWithSpecialAnimations();
         // }
     }
 
