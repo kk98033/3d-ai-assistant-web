@@ -1,3 +1,4 @@
+/* src/components/ChatBox.css */
 /* 聊天框設置：置於螢幕的下方 30% 位置，適配 1080x1920 並加長寬度 */
 .chat-box {
     position: fixed;
@@ -140,3 +141,7 @@
     border-radius: 4px;
 }
 
+.chat-message.fade-out {
+    opacity: 0;
+    transition: opacity 2s ease-out;
+}

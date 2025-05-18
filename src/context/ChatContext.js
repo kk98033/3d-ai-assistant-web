@@ -20,7 +20,19 @@ export const ChatProvider = ({ children }) => {
 
     // 新增聊天消息
     const addMessage = (message, sender) => {
-        setChatHistory((prevHistory) => [...prevHistory, { text: message, sender }]);
+        const timestamp = Date.now();
+        const newMessage = { text: message, sender, timestamp, visible: true };
+
+        setChatHistory((prev) => [...prev, newMessage]);
+
+        // 一分鐘後隱藏這個訊息
+        setTimeout(() => {
+            setChatHistory((prev) =>
+                prev.map((msg) =>
+                    msg.timestamp === timestamp ? { ...msg, visible: false } : msg
+                )
+            );
+        }, 6000); // 60秒
     };
 
     // 清空聊天記錄

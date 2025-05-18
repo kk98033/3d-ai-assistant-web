@@ -3,10 +3,19 @@ import './ChatBox.css';
 import { useChat } from '../context/ChatContext';
 
 const ChatBox = () => {
-    const { chatHistory } = useChat(); // 使用上下文中的聊天記錄
+    const { chatHistory, addMessage } = useChat();
     const chatEndRef = useRef(null);
 
-    // 滾動到最新消息
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.key === 'p') {
+                addMessage("這是測試訊息 (P 鍵新增)", "user");
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [addMessage]);
+
     useEffect(() => {
         scrollToBottom();
     }, [chatHistory]);
@@ -19,7 +28,10 @@ const ChatBox = () => {
         <div className="chat-box">
             <div className="chat-history">
                 {chatHistory.map((msg, index) => (
-                    <div key={index} className={`chat-message ${msg.sender}`}>
+                    <div
+                        key={index}
+                        className={`chat-message ${msg.sender} ${msg.visible ? '' : 'fade-out'}`}
+                    >
                         {msg.text}
                     </div>
                 ))}

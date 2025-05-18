@@ -44,12 +44,12 @@ export const processAudioForMouthAnimation = (audioUrl, vrm) => {
 };
 
 const BottomBar = () => {
-    const { currentVrmRef, loadAnimation, loadVRMAnimation  } = useVRM(); // 使用共享的 currentVrmRef
+    const { currentVrmRef, loadAnimation, loadVRMAnimation } = useVRM(); // 使用共享的 currentVrmRef
     const [isRecording, setIsRecording] = useState(false); // 控制錄音狀態
     const [mediaRecorder, setMediaRecorder] = useState(null); // MediaRecorder 物件
     const [audioChunks, setAudioChunks] = useState([]); // 存儲錄音的音訊資料
     const { showLoading, hideLoading } = useLoading(); // 控制 Loading 動畫
-    const { addMessage, cycleBackgroundImage } = useChat(); 
+    const { addMessage, cycleBackgroundImage } = useChat();
 
     const [recorder, setRecorder] = useState(null);
     const [audioContext, setAudioContext] = useState(null);
@@ -127,7 +127,7 @@ const BottomBar = () => {
                 // 添加用戶消息和機器人回應到上下文
                 addMessage(transcription, "user");
                 addMessage(responseText, "bot");
-                
+
 
                 // 播放處理後的音頻
                 // const audio = new Audio(audioUrl);
@@ -165,23 +165,23 @@ const BottomBar = () => {
                 hideLoading();
             }
 
-            
+
         }
     };
 
     const testAudioLoop = () => {
         const audioUrl = '/test_audios/output.ogg'; // 指向測試音頻檔案
-    
+
         // 每次測試重新啟動音頻和嘴巴同步邏輯
         if (currentVrmRef.current) {
             syncMouthAnimation(audioUrl, currentVrmRef.current, loadAnimation, loadVRMAnimation);
         }
-    
+
         console.log('測試音頻開始循環播放');
     };
-    
-    
-    
+
+
+
 
     const handleVoiceButtonClick = () => {
         if (isRecording) {
@@ -194,7 +194,7 @@ const BottomBar = () => {
     return (
         <div className="bottom-bar">
             <button
-                className={`voice-button ${isRecording ? 'recording' : ''}`} 
+                className={`voice-button ${isRecording ? 'recording' : ''}`}
                 onClick={handleVoiceButtonClick}
             >
                 {isRecording ? <FaStop size={50} /> : <FaMicrophone size={50} />}
