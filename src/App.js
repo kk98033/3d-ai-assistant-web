@@ -16,8 +16,7 @@ import HomeScreen from './components/HomeScreen';
 import MainApp from './components/MainApp';
 import FAQPage from './components/FAQPage';
 import FlowPage from './components/FlowPage';
-import WebsitePage from './components/WebsitePage';
-
+import CampusLifePage from './components/CampusLifePage';
 
 function App() {
     const { isLoading } = useLoading();
@@ -79,7 +78,7 @@ function App() {
                     <Route path='/app' element={<MainApp key={location.pathname} />} />
                     <Route path="/faq" element={<FAQPage />} />
                     <Route path="/flow" element={<FlowPage />} />
-                    <Route path="/website" element={<WebsitePage />} />
+                    <Route path="/website" element={<CampusLifePage />} />
                 </Routes>
             </VRMProvider>
         </ChatProvider>

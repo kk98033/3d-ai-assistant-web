@@ -1,7 +1,7 @@
 // src/components/AssistantUI.jsx
 import React, { useEffect, useState } from 'react';
 import './AssistantUI.css';
-import { FaMicrophone, FaCamera, FaQuestionCircle, FaFlag } from 'react-icons/fa';
+import { FaMicrophone, FaCamera, FaQuestionCircle, FaFlag, FaMapSigns } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 
 const AssistantUI = () => {
@@ -46,7 +46,7 @@ const AssistantUI = () => {
                     活動流程 <FaFlag />
                 </button>
                 <button className="ui-button photo-button" onClick={() => navigate('/website')}>
-                    系上網頁 <FaCamera />
+                    校園生活資訊 <FaMapSigns />
                 </button>
                 <button
                     className="ui-button faq-button"
