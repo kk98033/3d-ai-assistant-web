@@ -1,7 +1,7 @@
 // src\components\BottomBar.js
 import React, { useState, useEffect } from 'react';
 import './BottomBar.css';
-import { FaMicrophone, FaStop } from 'react-icons/fa';  // 語音和停止的圖示
+import { FaHome, FaMicrophone, FaQuestionCircle, FaStop } from 'react-icons/fa';  // 語音和停止的圖示
 import { uploadAndProcessAudio } from '../api/voiceChatAPI';
 import { useLoading } from './LoadingContext';
 import Recorder from 'recorder-js';
@@ -10,6 +10,7 @@ import { syncMouthAnimation } from '../utils/syncMouthAnimation';
 import { useVRM } from '../context/VRMContext';
 import { useChat } from '../context/ChatContext';
 import { AnimationSystem } from '../utils/AnimationSystem';
+import { useNavigate } from 'react-router-dom';
 
 export const processAudioForMouthAnimation = (audioUrl, vrm) => {
     const audioContext = new AudioContext();
@@ -50,9 +51,11 @@ const BottomBar = () => {
     const [audioChunks, setAudioChunks] = useState([]); // 存儲錄音的音訊資料
     const { showLoading, hideLoading } = useLoading(); // 控制 Loading 動畫
     const { addMessage, cycleBackgroundImage } = useChat();
+    const navigate = useNavigate();
 
     const [recorder, setRecorder] = useState(null);
     const [audioContext, setAudioContext] = useState(null);
+    const [showOverlay, setShowOverlay] = useState(false);
 
     const imageList = [
         '/images/1.JPG',
@@ -192,20 +195,36 @@ const BottomBar = () => {
     };
 
     return (
-        <div className="bottom-bar">
-            <button
-                className={`voice-button ${isRecording ? 'recording' : ''}`}
-                onClick={handleVoiceButtonClick}
-            >
-                {isRecording ? <FaStop size={50} /> : <FaMicrophone size={50} />}
-            </button>
-            {/* <button
-                className="test-button" // 添加一個新的類名
-                onClick={testAudioLoop} // 綁定測試邏輯
-            >
-                測試音頻循環播放
-            </button> */}
-        </div>
+        <>
+            <div className="bottom-bar">
+                {/* 左邊小房子 */}
+                <button className="side-button" onClick={() => navigate('/')}>
+                    <FaHome size={30} />
+                </button>
+
+                {/* 中間語音按鈕 */}
+                <button
+                    className={`voice-button ${isRecording ? 'recording' : ''}`}
+                    onClick={() => isRecording ? stopRecording() : startRecording()}
+                >
+                    {isRecording ? <FaStop size={50} /> : <FaMicrophone size={50} />}
+                </button>
+
+                {/* 右邊問號 */}
+                <button className="side-button" onClick={() => setShowOverlay(true)}>
+                    <FaQuestionCircle size={30} />
+                </button>
+            </div>
+
+            {/* 問號遮罩與圖片展示 */}
+            {showOverlay && (
+                <div className="overlay" onClick={() => setShowOverlay(false)}>
+                    <div className="overlay-content" onClick={(e) => e.stopPropagation()}>
+                        <img src="./images/6.jpg" alt="引導圖片" className="guide-image" />
+                    </div>
+                </div>
+            )}
+        </>
     );
 };
 

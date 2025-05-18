@@ -1,45 +1,46 @@
-/* 底部欄位設計 */
 .bottom-bar {
     position: fixed;
     bottom: 0;
-    /* 固定在底部 */
     left: 0;
     width: 100%;
-    /* 占滿整個寬度 */
     height: 25%;
-    /* 占據視窗的 25% 高度，顯得更大 */
-    background-color: #2d2d2d;
-    /* 底部背景顏色 */
     display: flex;
     justify-content: center;
-    /* 水平置中 */
     align-items: center;
-    /* 垂直置中 */
-    box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.3);
-    /* 輕微的陰影效果 */
+    z-index: 10;
+
+    background-color: rgba(45, 45, 45, 0.7);
+    /* 半透明底 */
+    backdrop-filter: blur(20px);
+    /* 強模糊效果 */
+    -webkit-backdrop-filter: blur(20px);
+
+    /* 使用更柔和的 mask 漸層，從 50% 開始透明，到 100% 完全透明 */
+    -webkit-mask-image: linear-gradient(to top, black 85%, rgba(0, 0, 0, 0.0) 100%);
+    mask-image: linear-gradient(to top, black 85%, rgba(0, 0, 0, 0.0) 100%);
+    mask-mode: alpha;
+    -webkit-mask-mode: alpha;
+
+    pointer-events: auto;
 }
 
-/* 語音按鈕設置 */
-.voice-button {
+.voice-button,
+.side-button {
     background-color: #4f9a94;
     color: white;
     border: none;
     border-radius: 50%;
-    padding: 40px;
-    /* 語音按鈕的內間距增大 */
     cursor: pointer;
-    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
-    /* 輕微的陰影效果 */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     display: flex;
     justify-content: center;
     align-items: center;
     transition: background-color 0.3s, transform 0.3s;
-    /* 增加變化動畫 */
 }
 
-.voice-button:hover {
-    background-color: #3a756e;
-    /* 滑鼠懸停時變色 */
+.voice-button {
+    padding: 40px;
+    margin: 0 30px;
 }
 
 .voice-button.recording {
@@ -47,16 +48,80 @@
     animation: pulse-border 1s infinite;
 }
 
-@keyframes pulse-border {
-    0% {
-        box-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+.side-button {
+    width: 60px;
+    height: 60px;
+    font-size: 24px;
+    margin: 0 15px;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.side-button:hover {
+    background-color: rgba(255, 255, 255, 0.25);
+}
+
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.overlay-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: scaleIn 0.4s ease-in-out;
+}
+
+.guide-image {
+    max-width: 80vw;
+    max-height: 60vh;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+    transition: transform 0.3s ease;
+}
+
+.back-button {
+    margin-top: 20px;
+    background-color: #4f9a94;
+    color: white;
+    padding: 12px 24px;
+    font-size: 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.back-button:hover {
+    background-color: #3a756e;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
     }
 
-    50% {
-        box-shadow: 0 0 20px rgba(231, 76, 60, 0.7);
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0.8);
+        opacity: 0;
     }
 
-    100% {
-        box-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+    to {
+        transform: scale(1);
+        opacity: 1;
     }
 }
