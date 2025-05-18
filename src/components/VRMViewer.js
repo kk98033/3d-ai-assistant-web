@@ -59,16 +59,26 @@ const VRMViewer = () => {
     // const animationSystem = new AnimationSystem(loadAnimation, loadVRMAnimation);
     const animationSystemRef = useRef(null);
     const hasStartedRef = useRef(false);
+    const allowVrmUpdate = useRef(false);
 
     useEffect(() => {
         console.log('[AnimationSystem DEBUG] VRMViewer mounted，創建 AnimationSystem');
 
-        animationSystemRef.current = createAnimationSystem(loadAnimation, loadVRMAnimation);
+        animationSystemRef.current = createAnimationSystem(
+            loadAnimation,
+            loadVRMAnimation,
+            () => currentVrmRef.current,
+            () => {
+                if (currentVrmRef.current && !modelContainerRef.current.children.includes(currentVrmRef.current.scene)) {
+                    // modelContainerRef.current.add(currentVrmRef.current.scene);
+                }
+            }
+        );
 
-        if (!hasStartedRef.current) {
-            animationSystemRef.current.playStartWithIdleAndSpecialAnimations();
-            hasStartedRef.current = true;
-        }
+        // if (!hasStartedRef.current) {
+        //     animationSystemRef.current.playStartWithIdleAndSpecialAnimations();
+        //     hasStartedRef.current = true;
+        // }
 
         return () => {
             console.log('[AnimationSystem DEBUG] VRMViewer unmounted，執行 dispose');
@@ -82,12 +92,12 @@ const VRMViewer = () => {
     }, []);
 
     const imageList = [
-        // '/images/1.JPG',
-        // '/images/2.gif',
-        // '/images/3.jpg',
-        // '/images/4.JPG',
-        // '/images/5.PNG',
-        // '/images/6.jpg',
+        '/images/1.JPG',
+        '/images/2.gif',
+        '/images/3.jpg',
+        '/images/4.JPG',
+        '/images/5.PNG',
+        '/images/6.jpg',
     ];
 
     const [bgImageIndex, setBgImageIndex] = useState(-1); // 初始值為 -1，表示使用初始背景圖片
@@ -235,7 +245,9 @@ const VRMViewer = () => {
             animationId = requestAnimationFrame(animate);
             const deltaTime = clockRef.current.getDelta();
             if (mixerRef.current) mixerRef.current.update(deltaTime);
-            if (currentVrmRef.current) currentVrmRef.current.update(deltaTime);
+            if (currentVrmRef.current?.scene?.visible) {
+                currentVrmRef.current.update(deltaTime);
+            }
             composerRef.current.render();
         };
 
@@ -271,16 +283,20 @@ const VRMViewer = () => {
         setLoading(true);
         setError(null);
 
+        modelContainerRef.current.position.set(0, -100, 0); // 暫時藏起來
+
         loader.load(
             defaultModelUrl,
             (gltf) => {
                 const vrm = gltf.userData.vrm;
                 if (currentVrmRef.current) {
+                    // modelContainerRef.position.set(0, -1.5, 0); // 移回正常位置
                     modelContainerRef.current.remove(currentVrmRef.current.scene);
                     VRMUtils.deepDispose(currentVrmRef.current.scene);
                 }
                 VRMUtils.removeUnnecessaryJoints(vrm.scene);
                 currentVrmRef.current = vrm; // 更新 currentVrmRef
+                vrm.scene.visible = false;
 
                 // 手動創建 VRMLookAtQuaternionProxy
                 if (!vrm.lookAt.quaternionProxy) {
