@@ -4,7 +4,7 @@ import './FlowPage.css';
 import './CampusLifePage.css';
 import AskAIButton from './AskAIButton';
 
-const AdmissionInfoPage = ({ onBack }) => {
+const AdmissionInfoPage = ({ onBack, onAskAI }) => {
     const [activeTab, setActiveTab] = useState('curriculum');
     const [displayedTab, setDisplayedTab] = useState('curriculum');
     const [transitioning, setTransitioning] = useState(false);
@@ -30,7 +30,14 @@ const AdmissionInfoPage = ({ onBack }) => {
                             <li>進階課程：人工智慧、機器學習、雲端運算、大數據處理等</li>
                             <li>課程皆結合理論與實作，鼓勵專題探索與跨領域學習</li>
                         </ul>
-                        <AskAIButton query="系上課程" />
+                        <AskAIButton query="系上課程" onClick={(query) => {
+                            onBack?.();
+                            // onAskAI?.(query);
+                            // 等 300ms（和你 transition 的時間一樣），再呼叫 AI
+                            setTimeout(() => {
+                                onAskAI?.(query);
+                            }, 300);
+                        }} />
                     </div>
                 );
             case 'map':
@@ -42,7 +49,10 @@ const AdmissionInfoPage = ({ onBack }) => {
                             <li>協助學生規劃專業學習路徑</li>
                             <li>圖示化呈現基礎、進階、應用課程之關聯</li>
                         </ul>
-                        <AskAIButton query="課程地圖" />
+                        <AskAIButton query="課程地圖" onClick={(query) => {
+                            onBack?.();
+                            onAskAI?.(query);
+                        }} />
                     </div>
                 );
             case 'exam':
@@ -54,7 +64,10 @@ const AdmissionInfoPage = ({ onBack }) => {
                             <li>推動修習程式能力檢定課程與實務演練</li>
                             <li>提供 Python、C++ 等語言能力提升資源</li>
                         </ul>
-                        <AskAIButton query="程式檢定與比賽" />
+                        <AskAIButton query="程式檢定與比賽" onClick={(query) => {
+                            onBack?.();
+                            onAskAI?.(query);
+                        }} />
                     </div>
                 );
             case 'teacher':
@@ -66,7 +79,10 @@ const AdmissionInfoPage = ({ onBack }) => {
                             <li>提供學生參與專題研究、創新競賽的機會</li>
                             <li>系上備有電腦教室、創客空間等學習場域</li>
                         </ul>
-                        <AskAIButton query="教師與學習資源" />
+                        <AskAIButton query="教師與學習資源" onClick={(query) => {
+                            onBack?.();
+                            onAskAI?.(query);
+                        }} />
                     </div>
                 );
             default:

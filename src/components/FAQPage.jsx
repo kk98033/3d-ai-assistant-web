@@ -22,7 +22,7 @@ const questions = [
     }
 ];
 
-const FAQPage = ({ onBack }) => {
+const FAQPage = ({ onBack, onAskAI }) => {
     const [openIndex, setOpenIndex] = useState(null);
 
     const handleToggle = (index) => {
@@ -43,6 +43,8 @@ const FAQPage = ({ onBack }) => {
                     question={item.question}
                     answer={item.answer}
                     onToggle={handleToggle}
+                    onBack={onBack}
+                    onAskAI={onAskAI}
                 />
             ))}
         </div>

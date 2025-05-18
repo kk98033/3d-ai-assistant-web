@@ -4,7 +4,7 @@ import './FlowPage.css';
 import './CampusLifePage.css';
 import AskAIButton from './AskAIButton';
 
-const CampusLifePage = ({ onBack }) => {
+const CampusLifePage = ({ onBack, onAskAI }) => {
     const [activeTab, setActiveTab] = useState('dorm');
     const [displayedTab, setDisplayedTab] = useState('dorm');
     const [transitioning, setTransitioning] = useState(false);
@@ -30,7 +30,10 @@ const CampusLifePage = ({ onBack }) => {
                             <li>附設冷氣、網路、洗衣設備，需事先申請抽籤</li>
                             <li>校外租屋區集中於中興路、體育館附近，月租約 4,000~7,000 元</li>
                         </ul>
-                        <AskAIButton query="住宿資訊" />
+                        <AskAIButton query="住宿資訊" onClick={(query) => {
+                            onBack?.();
+                            onAskAI?.(query);
+                        }} />
                     </div>
                 );
             case 'food':
@@ -42,7 +45,10 @@ const CampusLifePage = ({ onBack }) => {
                             <li>餐點種類：便當、素食、快餐、飲料等</li>
                             <li>附近美食：校門口鹹酥雞、阿姨飲料店、火鍋店、全家福便當</li>
                         </ul>
-                        <AskAIButton query="學餐資訊" />
+                        <AskAIButton query="學餐資訊" onClick={(query) => {
+                            onBack?.();
+                            onAskAI?.(query);
+                        }} />
                     </div>
                 );
             case 'transport':
@@ -54,7 +60,10 @@ const CampusLifePage = ({ onBack }) => {
                             <li>市區公車：搭乘 8129、8131 路線至學校</li>
                             <li>騎車通勤：校園內設有機車停車場，機車位充足</li>
                         </ul>
-                        <AskAIButton query="交通資訊" />
+                        <AskAIButton query="交通資訊" onClick={(query) => {
+                            onBack?.();
+                            onAskAI?.(query);
+                        }} />
                     </div>
                 );
             case 'map':
@@ -67,7 +76,10 @@ const CampusLifePage = ({ onBack }) => {
                             <li>教學大樓：大多數通識課程與專業課程地點</li>
                             <li>體育館：包含籃球場、桌球室與健身房</li>
                         </ul>
-                        <AskAIButton query="校園導覽地圖" />
+                        <AskAIButton query="校園導覽地圖" onClick={(query) => {
+                            onBack?.();
+                            onAskAI?.(query);
+                        }} />
                     </div>
                 );
             default:

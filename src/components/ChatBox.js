@@ -24,8 +24,10 @@ const ChatBox = () => {
         chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
     };
 
+    const allHidden = chatHistory.every(msg => msg.visible === false);
+
     return (
-        <div className="chat-box">
+        <div className={`chat-box ${allHidden ? 'hidden' : ''}`}>
             <div className="chat-history">
                 {chatHistory.map((msg, index) => (
                     <div

@@ -1,7 +1,7 @@
 import React from 'react';
 import './FAQPage.css';
 import AskAIButton from './AskAIButton';
-const QuestionItem = ({ question, answer, isOpen, onToggle, index }) => {
+const QuestionItem = ({ question, answer, isOpen, onBack, onAskAI, onToggle, index }) => {
     return (
         <div className="faq-item" onClick={() => onToggle(index)}>
             <div className="faq-question">
@@ -17,7 +17,13 @@ const QuestionItem = ({ question, answer, isOpen, onToggle, index }) => {
 
                     {isOpen && (
                         <div className="faq-ai-button-wrapper">
-                            <AskAIButton query={question} />
+                            {console.log(question)}
+
+                            <AskAIButton query={question} onClick={(query, e) => {
+                                e?.stopPropagation();
+                                onBack?.();
+                                onAskAI?.(query);
+                            }} />
                         </div>
                     )}
                 </div>

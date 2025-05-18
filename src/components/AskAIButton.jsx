@@ -3,9 +3,12 @@ import React, { useEffect } from 'react';
 import './AskAIButton.css';
 
 const AskAIButton = ({ query, onClick }) => {
-    const handleClick = () => {
-        if (onClick) onClick(query);
-        else alert(`🔍 查詢 AI：「${query}」`);
+    const handleClick = (e) => {
+        e.stopPropagation();
+        if (onClick) {
+            console.log('onclick query: ', query);
+            onClick(query, e);
+        }
     };
 
     useEffect(() => {
@@ -26,7 +29,7 @@ const AskAIButton = ({ query, onClick }) => {
     return (
         <div class="sparkle-button">
 
-            <button onClick={handleClick}>
+            <button onClick={(e) => handleClick(e)}>
                 <span class="spark"></span>
 
                 <span class="backdrop"></span>

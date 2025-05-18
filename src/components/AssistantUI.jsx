@@ -4,7 +4,7 @@ import './AssistantUI.css';
 import { FaMicrophone, FaCamera, FaQuestionCircle, FaFlag, FaMapSigns } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 
-const AssistantUI = ({ onNavigate }) => {
+const AssistantUI = ({ onNavigate, onAskAI }) => {
     const allQuestions = [
         "資工系主要學什麼？",
         "一定要會寫程式才讀得來嗎？",
@@ -36,8 +36,7 @@ const AssistantUI = ({ onNavigate }) => {
     }, []);
 
     const handleQuickAsk = (q) => {
-        alert(`🔍 查詢 AI：「${q}」`);
-        // 或你可以整合語音、chatbox 發問邏輯
+        onAskAI?.(q); // 呼叫 AI API
     };
 
     return (

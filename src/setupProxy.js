@@ -8,4 +8,12 @@ module.exports = function (app) {
             changeOrigin: true,
         })
     );
+
+    app.use(
+        '/text_chat',
+        createProxyMiddleware({
+            target: 'http://192.168.31.202:6969',
+            changeOrigin: true,
+        })
+    );
 };
