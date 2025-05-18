@@ -76,9 +76,9 @@ function App() {
                 <Routes>
                     <Route path='/' element={<HomeScreen />} />
                     <Route path='/app' element={<MainApp key={location.pathname} />} />
-                    <Route path="/faq" element={<FAQPage />} />
+                    {/* <Route path="/faq" element={<FAQPage />} />
                     <Route path="/flow" element={<FlowPage />} />
-                    <Route path="/website" element={<CampusLifePage />} />
+                    <Route path="/website" element={<CampusLifePage />} /> */}
                 </Routes>
             </VRMProvider>
         </ChatProvider>

@@ -1,24 +1,22 @@
 // src/components/CampusLifePage.jsx
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import './FlowPage.css';
 import './CampusLifePage.css';
 import AskAIButton from './AskAIButton';
 
-const CampusLifePage = () => {
-    const navigate = useNavigate();
+const CampusLifePage = ({ onBack }) => {
     const [activeTab, setActiveTab] = useState('dorm');
-    const [displayedTab, setDisplayedTab] = useState('dorm'); // 顯示的內容
+    const [displayedTab, setDisplayedTab] = useState('dorm');
     const [transitioning, setTransitioning] = useState(false);
 
     const switchTab = (tab) => {
         if (tab === activeTab) return;
         setTransitioning(true);
         setTimeout(() => {
-            setDisplayedTab(tab);  // 切換內容
+            setDisplayedTab(tab);
             setTransitioning(false);
         }, 300);
-        setActiveTab(tab); // 提前啟動按鈕 active 狀態
+        setActiveTab(tab);
     };
 
     const renderContent = () => {
@@ -79,7 +77,7 @@ const CampusLifePage = () => {
 
     return (
         <div className="page-container">
-            <button onClick={() => navigate(-1)} className="back-button">← 返回</button>
+            <button onClick={onBack} className="back-button">← 返回</button>
             <h1 className="page-title">校園生活資訊</h1>
 
             <div className="tab-buttons">

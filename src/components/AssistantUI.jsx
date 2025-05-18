@@ -4,10 +4,7 @@ import './AssistantUI.css';
 import { FaMicrophone, FaCamera, FaQuestionCircle, FaFlag, FaMapSigns } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 
-const AssistantUI = () => {
-    const navigate = useNavigate();
-
-    // 在元件開頭
+const AssistantUI = ({ onNavigate }) => {
     const allQuestions = [
         "資工系主要學什麼？",
         "一定要會寫程式才讀得來嗎？",
@@ -31,7 +28,6 @@ const AssistantUI = () => {
         "家長可以參觀校園嗎？"
     ];
 
-    // 在 useState 裡初始化時就隨機選 3 題
     const [randomQuestions, setRandomQuestions] = useState([]);
 
     useEffect(() => {
@@ -39,26 +35,28 @@ const AssistantUI = () => {
         setRandomQuestions(shuffled.slice(0, 3));
     }, []);
 
+    const handleQuickAsk = (q) => {
+        alert(`🔍 查詢 AI：「${q}」`);
+        // 或你可以整合語音、chatbox 發問邏輯
+    };
+
     return (
         <div className="assistant-ui">
             <div className="top-buttons">
-                <button className="ui-button guide-button" onClick={() => navigate('/flow')}>
+                <button className="ui-button guide-button" onClick={() => onNavigate('flow')}>
                     活動流程 <FaFlag />
                 </button>
-                <button className="ui-button photo-button" onClick={() => navigate('/website')}>
+                <button className="ui-button photo-button" onClick={() => onNavigate('campus')}>
                     校園生活資訊 <FaMapSigns />
                 </button>
-                <button
-                    className="ui-button faq-button"
-                    onClick={() => navigate('/faq')}
-                >
+                <button className="ui-button faq-button" onClick={() => onNavigate('faq')}>
                     常見問答 <FaQuestionCircle />
                 </button>
             </div>
 
             <div className="faq-options">
                 {randomQuestions.map((q, index) => (
-                    <button key={index} className="faq-option">
+                    <button key={index} className="faq-option" onClick={() => handleQuickAsk(q)}>
                         {q}
                     </button>
                 ))}
@@ -66,5 +64,4 @@ const AssistantUI = () => {
         </div>
     );
 };
-
 export default AssistantUI;

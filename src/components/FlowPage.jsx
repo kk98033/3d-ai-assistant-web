@@ -1,14 +1,11 @@
 // components/FlowPage.jsx
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
 import './FlowPage.css';
 
-const FlowPage = () => {
-    const navigate = useNavigate();
-
+const FlowPage = ({ onBack }) => {
     return (
         <div className="page-container">
-            <button onClick={() => navigate(-1)} className="back-button">← 返回</button>
+            <button onClick={onBack} className="back-button">← 返回</button>
             <h1 className="page-title">活動流程</h1>
 
             <div className="iframe-wrapper">

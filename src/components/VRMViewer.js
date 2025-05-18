@@ -431,9 +431,6 @@ const VRMViewer = () => {
 
     return (
         <div>
-            <div className="vrm-container">
-                <AssistantUI />
-            </div>
             {/* 更改背景按鈕 */}
             <button
                 onClick={cycleToNextImage}

@@ -2,8 +2,8 @@
 import React, { useEffect, useState } from 'react';
 import QuestionItem from './QuestionItem';
 import './FAQPage.css';
-import { FaCompass, FaExpand } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
+// 🔥 不需要 useNavigate 了
+// import { useNavigate } from 'react-router-dom';
 
 const questions = [
     {
@@ -24,31 +24,7 @@ const questions = [
     }
 ];
 
-
-const FAQPage = () => {
-    const navigate = useNavigate();
-
-    const [isFullScreen, setIsFullScreen] = useState(false);
-
-    useEffect(() => {
-        const handleFullScreenChange = () => {
-            setIsFullScreen(!!document.fullscreenElement);
-        };
-        document.addEventListener('fullscreenchange', handleFullScreenChange);
-        return () => {
-            document.removeEventListener('fullscreenchange', handleFullScreenChange);
-        };
-    }, []);
-
-    const toggleFullScreen = () => {
-        const elem = document.documentElement;
-        if (!document.fullscreenElement) {
-            elem.requestFullscreen?.();
-        } else {
-            document.exitFullscreen?.();
-        }
-    };
-
+const FAQPage = ({ onBack }) => {
     const [openIndex, setOpenIndex] = useState(null);
 
     const handleToggle = (index) => {
@@ -57,10 +33,7 @@ const FAQPage = () => {
 
     return (
         <div className="faq-page">
-            {/* <button onClick={toggleFullScreen} className="fullscreen-toggle">
-                {isFullScreen ? <FaCompass size={20} /> : <FaExpand size={20} />}
-            </button> */}
-            <button onClick={() => navigate(-1)} className="back-button">
+            <button onClick={onBack} className="back-button">
                 ← 返回
             </button>
             <h1 className="faq-title">常見問答</h1>
