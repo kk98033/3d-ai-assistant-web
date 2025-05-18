@@ -1,7 +1,6 @@
 import React from 'react';
 import './FAQPage.css';
-import AskAIButton from './AskAIButton'; // ✅ 請確保有這個檔案
-
+import AskAIButton from './AskAIButton';
 const QuestionItem = ({ question, answer, isOpen, onToggle, index }) => {
     return (
         <div className="faq-item" onClick={() => onToggle(index)}>

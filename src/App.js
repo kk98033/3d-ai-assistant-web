@@ -15,7 +15,7 @@ import './App.css';
 import HomeScreen from './components/HomeScreen';
 import MainApp from './components/MainApp';
 import FAQPage from './components/FAQPage';
-import FlowPage from './components/FlowPage';
+import FlowPage from './components/AdmissionInfoPage';
 import CampusLifePage from './components/CampusLifePage';
 
 function App() {

@@ -44,7 +44,7 @@ const AssistantUI = ({ onNavigate }) => {
         <div className="assistant-ui">
             <div className="top-buttons">
                 <button className="ui-button guide-button" onClick={() => onNavigate('flow')}>
-                    活動流程 <FaFlag />
+                    系所介紹 <FaFlag />
                 </button>
                 <button className="ui-button photo-button" onClick={() => onNavigate('campus')}>
                     校園生活資訊 <FaMapSigns />

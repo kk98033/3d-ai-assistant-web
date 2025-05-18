@@ -2,8 +2,6 @@
 import React, { useEffect, useState } from 'react';
 import QuestionItem from './QuestionItem';
 import './FAQPage.css';
-// 🔥 不需要 useNavigate 了
-// import { useNavigate } from 'react-router-dom';
 
 const questions = [
     {

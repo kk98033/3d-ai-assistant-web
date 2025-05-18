@@ -8,14 +8,15 @@ import LoadingOverlay from './LoadingOverlay';
 import { useLoading } from './LoadingContext';
 import './MainApp.css';
 import FAQPage from './FAQPage';
-import FlowPage from './FlowPage';
+import FlowPage from './AdmissionInfoPage';
 import CampusLifePage from './CampusLifePage';
 import AssistantUI from './AssistantUI';
+import AdmissionInfoPage from './AdmissionInfoPage';
 
 function MainApp() {
     const { isLoading } = useLoading();
     const [isFullScreen, setIsFullScreen] = useState(false);
-    const [activePage, setActivePage] = useState(null); // ✅ 控制顯示哪個子頁面
+    const [activePage, setActivePage] = useState(null);
 
     useEffect(() => {
         const handleFullScreenChange = () => {
@@ -41,7 +42,7 @@ function MainApp() {
             case 'faq':
                 return <FAQPage onBack={() => setActivePage(null)} />;
             case 'flow':
-                return <FlowPage onBack={() => setActivePage(null)} />;
+                return <AdmissionInfoPage onBack={() => setActivePage(null)} />;
             case 'campus':
                 return <CampusLifePage onBack={() => setActivePage(null)} />;
             default:
