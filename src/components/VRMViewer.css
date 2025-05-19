@@ -1,3 +1,4 @@
+/* src/components/VRMViewer.css */
 /* 通用按鈕樣式 */
 .button-style {
   position: fixed;
@@ -100,5 +101,32 @@
 }
 
 .button-style.clear-chat-button:active {
+  transform: scale(0.95);
+}
+
+.button-style.switch-model-button {
+  position: fixed;
+  top: 10px;
+  right: 130px;
+  /* 放在清除聊天和重設頁面按鈕旁邊 */
+  z-index: 1000;
+  background-color: #4f9a94;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: opacity 0.3s, transform 0.2s;
+}
+
+.button-style.switch-model-button:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.button-style.switch-model-button:active {
   transform: scale(0.95);
 }

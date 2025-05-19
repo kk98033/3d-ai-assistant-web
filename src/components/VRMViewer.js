@@ -11,7 +11,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass';
 import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader';
 import { controlBlendShapes } from './controlBlendShapes';
 import ExpressionControls from './ExpressionControls';
-import { FaImage, FaUndo, FaRedo, FaTrash } from 'react-icons/fa';
+import { FaImage, FaUndo, FaRedo, FaTrash, FaUserAlt } from 'react-icons/fa';
 import './VRMViewer.css';
 
 
@@ -52,6 +52,14 @@ const VRMViewer = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const { clearMessages } = useChat(); // 使用 clearMessages 函數
+
+    const modelOptions = [
+        '/models/teacher.vrm',
+        '/models/Lapwing.vrm',
+        '/models/assistant.vrm',
+        '/models/teacher-2.vrm',
+    ];
+    const defaultModelUrl = localStorage.getItem('vrmModel') || '/models/teacher.vrm';
 
     const modelLoadedRef = useRef(false); // 防止模型重複加載
     const hasPlayedStartAnimation = useRef(false);
@@ -278,7 +286,7 @@ const VRMViewer = () => {
         const scene = sceneRef.current;
 
         // 自動載入 teacher.vrm
-        const defaultModelUrl = '/models/teacher.vrm'; // 放在 public/models/teacher.vrm
+        // const defaultModelUrl = '/models/teacher.vrm'; // 放在 public/models/teacher.vrm
         const loader = new GLTFLoader();
         loader.register((parser) => new VRMLoaderPlugin(parser));
         loader.register((parser) => new VRMAnimationLoaderPlugin(parser));
@@ -432,6 +440,13 @@ const VRMViewer = () => {
         window.location.reload(); // 重設頁面
     };
 
+    const switchVRMModel = () => {
+        const current = localStorage.getItem('vrmModel') || modelOptions[0];
+        const nextIndex = (modelOptions.indexOf(current) + 1) % modelOptions.length;
+        localStorage.setItem('vrmModel', modelOptions[nextIndex]);
+        window.location.reload(); // 直接刷新頁面
+    };
+
     return (
         <div>
             {/* 更改背景按鈕 */}
@@ -473,6 +488,14 @@ const VRMViewer = () => {
                 className="button-style clear-chat-button"
             >
                 <FaTrash size={20} />
+            </button>
+
+            <button
+                onClick={switchVRMModel}
+                className="button-style switch-model-button"
+                title="切換模型"
+            >
+                <FaUserAlt size={20} />
             </button>
 
             {/* 顯示加載指示器 */}
