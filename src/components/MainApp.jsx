@@ -26,6 +26,46 @@ function MainApp() {
     const { currentVrmRef, loadAnimation, loadVRMAnimation } = useVRM();
     const { showLoading, hideLoading } = useLoading(); // 控制 Loading 動畫
 
+    const [showInput, setShowInput] = useState(false);
+    const [inputText, setInputText] = useState('');
+
+    const [showFullscreenPrompt, setShowFullscreenPrompt] = useState(false);
+
+    useEffect(() => {
+        const checkFullscreenState = () => {
+            const isInFullscreen =
+                document.fullscreenElement ||
+                document.webkitFullscreenElement ||
+                document.mozFullScreenElement ||
+                document.msFullscreenElement;
+
+            const wantsFullscreen = localStorage.getItem('fullscreenIntent') === 'true';
+
+            // 只有「曾經表示想要全螢幕」且「目前不是全螢幕」才提示
+            if (wantsFullscreen && !isInFullscreen) {
+                setShowFullscreenPrompt(true);
+            } else {
+                setShowFullscreenPrompt(false);
+            }
+        };
+
+        // 初次進入時檢查
+        checkFullscreenState();
+
+        // 綁定全螢幕變化事件
+        document.addEventListener('fullscreenchange', checkFullscreenState);
+        document.addEventListener('webkitfullscreenchange', checkFullscreenState);
+        document.addEventListener('mozfullscreenchange', checkFullscreenState);
+        document.addEventListener('msfullscreenchange', checkFullscreenState);
+
+        return () => {
+            document.removeEventListener('fullscreenchange', checkFullscreenState);
+            document.removeEventListener('webkitfullscreenchange', checkFullscreenState);
+            document.removeEventListener('mozfullscreenchange', checkFullscreenState);
+            document.removeEventListener('msfullscreenchange', checkFullscreenState);
+        };
+    }, []);
+
     useEffect(() => {
         const handleFullScreenChange = () => {
             setIsFullScreen(!!document.fullscreenElement);
@@ -40,8 +80,30 @@ function MainApp() {
         const elem = document.documentElement;
         if (!document.fullscreenElement) {
             elem.requestFullscreen?.();
+            localStorage.setItem('fullscreenIntent', 'true');
         } else {
             document.exitFullscreen?.();
+            localStorage.removeItem('fullscreenIntent');
+        }
+    };
+
+    // 監聽 i 鍵顯示/隱藏輸入框
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.key === 'i') {
+                setShowInput(prev => !prev);
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, []);
+
+    // 處理輸入送出
+    const handleInputKeyDown = (e) => {
+        if (e.key === 'Enter' && inputText.trim()) {
+            sendTextQueryToAI(inputText.trim());
+            setInputText('');
+            setShowInput(false);
         }
     };
 
@@ -134,6 +196,42 @@ function MainApp() {
             <ChatBox />
 
             <BottomBar />
+
+            {showInput && (
+                <input
+                    type="text"
+                    value={inputText}
+                    onChange={(e) => setInputText(e.target.value)}
+                    onKeyDown={handleInputKeyDown}
+                    placeholder="輸入訊息後按 Enter"
+                    style={{
+                        position: 'fixed',
+                        bottom: '80px',
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                        zIndex: 2000,
+                        width: '60%',
+                        padding: '12px 20px',
+                        fontSize: '18px',
+                        borderRadius: '8px',
+                        border: '1px solid #ccc',
+                        backgroundColor: 'rgba(255,255,255,0.95)',
+                    }}
+                />
+            )}
+
+            {showFullscreenPrompt && (
+                <div
+                    className="fullscreen-prompt"
+                    onClick={() => {
+                        document.documentElement.requestFullscreen?.();
+                        localStorage.removeItem('fullscreenIntent');
+                        setShowFullscreenPrompt(false);
+                    }}
+                >
+                    點擊即可初始化助理<br />
+                </div>
+            )}
         </div>
     );
 }

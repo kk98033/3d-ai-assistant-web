@@ -90,7 +90,7 @@ const HomeScreen = () => {
             <button onClick={toggleFullScreen} className="fullscreen-toggle">
                 {isFullScreen ? <FaCompass size={20} /> : <FaExpand size={20} />}
             </button>
-            <h1 className="home-title">歡迎來到 3D AI 客服助理</h1>
+            <h1 className="home-title">歡迎來到臺東大學資工系 AI 助理</h1>
             <button className="start-button" onClick={() => navigate('/app')}>
                 開始互動
             </button>

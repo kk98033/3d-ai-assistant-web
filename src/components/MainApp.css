@@ -10,3 +10,42 @@
     overflow-y: auto;
     padding: 1.5rem;
 }
+
+/* 全螢幕提示遮罩 */
+.fullscreen-prompt {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.75);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    font-weight: bold;
+    text-align: center;
+    padding: 2rem;
+    z-index: 9999;
+    cursor: pointer;
+    animation: pulseGlow 1.5s infinite;
+}
+
+/* 發光提示動畫 */
+@keyframes pulseGlow {
+    0% {
+        text-shadow: 0 0 5px rgba(255, 255, 255, 0.7),
+            0 0 10px rgba(255, 255, 255, 0.6);
+    }
+
+    50% {
+        text-shadow: 0 0 10px rgba(255, 255, 255, 1),
+            0 0 20px rgba(255, 255, 255, 0.8);
+    }
+
+    100% {
+        text-shadow: 0 0 5px rgba(255, 255, 255, 0.7),
+            0 0 10px rgba(255, 255, 255, 0.6);
+    }
+}

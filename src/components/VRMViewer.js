@@ -52,12 +52,13 @@ const VRMViewer = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const { clearMessages } = useChat(); // 使用 clearMessages 函數
+    const [showModelSelector, setShowModelSelector] = useState(false);
 
     const modelOptions = [
         '/models/teacher.vrm',
         '/models/Lapwing.vrm',
-        '/models/assistant.vrm',
-        '/models/teacher-2.vrm',
+        '/models/AvatarSample_A.vrm',
+        '/models/九条フレカ.vrm',
     ];
     const defaultModelUrl = localStorage.getItem('vrmModel') || '/models/teacher.vrm';
 
@@ -100,15 +101,14 @@ const VRMViewer = () => {
     }, []);
 
     const imageList = [
-        '/images/main-bg.png',
-        '/images/main-bg-2.png',
         '/images/main-bg-3.png',
         '/images/1.JPG',
         '/images/2.gif',
         '/images/3.jpg',
         '/images/4.JPG',
-        '/images/5.PNG',
-        '/images/6.jpg',
+        // '/images/5.PNG',
+        // '/images/6.jpg',
+        '/images/main-bg.png',
     ];
 
     const [bgImageIndex, setBgImageIndex] = useState(-1); // 初始值為 -1，表示使用初始背景圖片
@@ -444,6 +444,7 @@ const VRMViewer = () => {
         const current = localStorage.getItem('vrmModel') || modelOptions[0];
         const nextIndex = (modelOptions.indexOf(current) + 1) % modelOptions.length;
         localStorage.setItem('vrmModel', modelOptions[nextIndex]);
+        localStorage.setItem('fullscreenIntent', 'true');
         window.location.reload(); // 直接刷新頁面
     };
 
@@ -483,15 +484,15 @@ const VRMViewer = () => {
             </button>
 
             {/* 清除 ChatBox 按鈕 */}
-            <button
+            {/* <button
                 onClick={clearMessages}
                 className="button-style clear-chat-button"
             >
                 <FaTrash size={20} />
-            </button>
+            </button> */}
 
             <button
-                onClick={switchVRMModel}
+                onClick={() => setShowModelSelector(true)}
                 className="button-style switch-model-button"
                 title="切換模型"
             >
@@ -534,6 +535,43 @@ const VRMViewer = () => {
                 {/* 渲染區域，不顯示任何文字 */}
             </div>
             {currentVrmRef.current && <ExpressionControls vrm={currentVrmRef.current} />} {/* 添加表情控制器 */}
+
+            {showModelSelector && (
+                <div
+                    className="model-selector-overlay"
+                    onClick={(e) => {
+                        if (e.target.classList.contains('model-selector-overlay')) {
+                            setShowModelSelector(false);
+                        }
+                    }}
+                >
+                    <div className="model-selector-modal">
+                        <h2 className="model-selector-title">選擇導覽員模型</h2>
+                        <div className="model-list">
+                            {modelOptions.map((modelPath, index) => {
+                                const filename = modelPath.split('/').pop(); // 例如 assistant.vrm
+                                const basename = filename.replace('.vrm', ''); // 例如 assistant
+                                const imagePath = `/models/${basename}.png`;
+
+                                return (
+                                    <div
+                                        key={index}
+                                        className="model-item"
+                                        onClick={() => {
+                                            localStorage.setItem('vrmModel', modelPath);
+                                            localStorage.setItem('fullscreenIntent', 'true');
+                                            window.location.reload();
+                                        }}
+                                    >
+                                        <img src={imagePath} alt={basename} className="model-image" />
+                                        <div className="model-name">{filename}</div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

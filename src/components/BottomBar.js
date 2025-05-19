@@ -57,15 +57,15 @@ const BottomBar = () => {
     const [audioContext, setAudioContext] = useState(null);
     const [showOverlay, setShowOverlay] = useState(false);
 
-    const imageList = [
-        '/images/1.JPG',
-        '/images/2.gif',
-        '/images/3.jpg',
-        '/images/4.JPG',
-        '/images/5.PNG',
-        '/images/6.jpg',
-    ];
-    const [bgImageIndex, setBgImageIndex] = useState(0);
+    // const imageList = [
+    //     '/images/1.JPG',
+    //     '/images/2.gif',
+    //     '/images/3.jpg',
+    //     '/images/4.JPG',
+    //     '/images/5.PNG',
+    //     '/images/6.jpg',
+    // ];
+    // const [bgImageIndex, setBgImageIndex] = useState(0);
 
     useEffect(() => {
         if (isRecording) {
@@ -220,7 +220,7 @@ const BottomBar = () => {
             {showOverlay && (
                 <div className="overlay" onClick={() => setShowOverlay(false)}>
                     <div className="overlay-content" onClick={(e) => e.stopPropagation()}>
-                        <img src="./images/6.jpg" alt="引導圖片" className="guide-image" />
+                        <img src="./images/使用教學.png" alt="引導圖片" className="guide-image" />
                     </div>
                 </div>
             )}
