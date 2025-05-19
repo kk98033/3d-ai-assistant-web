@@ -1,8 +1,25 @@
-import React from 'react';
+// src/components/LoadingOverlay.js
+import React, { useEffect, useState } from 'react';
 import './LoadingOverlay.css';
 
-const LoadingOverlay = ({ show }) => {
-  if (!show) return null; // 如果不需要顯示，直接返回 null
+const LoadingOverlay = ({ show: propShow }) => {
+  const [internalShow, setInternalShow] = useState(propShow ?? false);
+
+  useEffect(() => {
+    setInternalShow(propShow);
+  }, [propShow]);
+
+  useEffect(() => {
+    const handleKey = (e) => {
+      if (e.key.toLowerCase() === 'o') {
+        setInternalShow(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, []);
+
+  if (!internalShow) return null;
 
   return (
     <div className="loading-overlay">

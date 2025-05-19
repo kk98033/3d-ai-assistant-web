@@ -21,6 +21,8 @@
     flex-wrap: wrap;
     gap: 1rem;
     margin-bottom: 2rem;
+    position: relative;
+    z-index: 2;
 }
 
 .tab-button {

@@ -16,7 +16,7 @@ import './VRMViewer.css';
 
 
 // 引入背景圖片
-import backgroundImage from '../assets/images/background-3.jpg';
+import backgroundImage from '../assets/images/main-bg.png';
 import { syncMouthAnimation } from '../utils/syncMouthAnimation';
 import { useVRM } from '../context/VRMContext';
 import { applyFBXAnimation } from '../utils/animationUtils';
@@ -92,6 +92,9 @@ const VRMViewer = () => {
     }, []);
 
     const imageList = [
+        '/images/main-bg.png',
+        '/images/main-bg-2.png',
+        '/images/main-bg-3.png',
         '/images/1.JPG',
         '/images/2.gif',
         '/images/3.jpg',
