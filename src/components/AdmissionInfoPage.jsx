@@ -27,7 +27,7 @@ const AdmissionInfoPage = ({ onBack, onAskAI }) => {
                 return (
                     <InfoBlock
                         title="🎓 系上課程"
-                        askQuery="系上課程"
+                        askQuery="使用工具簡短的介紹台東大學資工系系上課程"
                         onBack={onBack}
                         onAskAI={onAskAI}
                         blocks={[
@@ -69,7 +69,7 @@ const AdmissionInfoPage = ({ onBack, onAskAI }) => {
                 return (
                     <InfoBlock
                         title="🗺️ 課程地圖"
-                        askQuery="課程地圖"
+                        askQuery="使用工具簡短的介紹台東大學資工系課程地圖"
                         modalOpen={modalOpen}
                         setModalOpen={setModalOpen}
                         onBack={onBack}
@@ -103,7 +103,7 @@ const AdmissionInfoPage = ({ onBack, onAskAI }) => {
                 return (
                     <InfoBlock
                         title="💻 程式能力與檢定"
-                        askQuery="程式檢定與比賽"
+                        askQuery="使用工具簡短的介紹一下台東大學的程式檢定與比賽"
                         onBack={onBack}
                         onAskAI={onAskAI}
                         blocks={[
@@ -156,7 +156,7 @@ const AdmissionInfoPage = ({ onBack, onAskAI }) => {
                 return (
                     <InfoBlock
                         title="📚 教師與學習資源"
-                        askQuery="教師與學習資源"
+                        askQuery="使用工具簡短的介紹一下台東大學資工系的教師與學習資源"
                         onBack={onBack}
                         onAskAI={onAskAI}
                         blocks={[

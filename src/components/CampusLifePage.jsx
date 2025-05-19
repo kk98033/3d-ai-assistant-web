@@ -27,7 +27,7 @@ const CampusLifePage = ({ onBack, onAskAI }) => {
                 return (
                     <InfoBlock
                         title="🏠 住宿資訊"
-                        askQuery="住宿資訊"
+                        askQuery="使用工具簡短的介紹一下台東大學新生的住宿資訊"
                         modalOpen={modalOpen}
                         setModalOpen={setModalOpen}
                         onBack={onBack}
@@ -127,7 +127,7 @@ const CampusLifePage = ({ onBack, onAskAI }) => {
                 return (
                     <InfoBlock
                         title="🍱 學餐資訊"
-                        askQuery="學餐資訊"
+                        askQuery="使用工具簡短的介紹台東大學的學餐資訊"
                         onBack={onBack}
                         onAskAI={onAskAI}
                         blocks={[
@@ -202,7 +202,7 @@ const CampusLifePage = ({ onBack, onAskAI }) => {
                 return (
                     <InfoBlock
                         title="🚍 交通資訊（知本校區）"
-                        askQuery="交通資訊"
+                        askQuery="使用工具簡短的介紹台東大學的交通資訊"
                         onBack={onBack}
                         onAskAI={onAskAI}
                         blocks={[
@@ -286,7 +286,7 @@ const CampusLifePage = ({ onBack, onAskAI }) => {
                 return (
                     <InfoBlock
                         title="🗺️ 校園導覽地圖"
-                        askQuery="住宿資訊"
+                        askQuery="使用工具簡短的介紹台東大學的住宿資訊"
                         onBack={onBack}
                         onAskAI={onAskAI}
                         modalOpen={modalOpen}

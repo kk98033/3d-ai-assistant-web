@@ -41,7 +41,10 @@ const VRMViewer = () => {
     // const currentVrmRef = useRef(null); // 使用 useRef 管理當前的 VRM 模型
     const modelContainerRef = useRef(null); // 新增父級容器的引用
     // const mixerRef = useRef(null);
-    const [bgImage, setBgImage] = useState(backgroundImage);
+
+    const initialBg = localStorage.getItem('bgImage') || backgroundImage;
+    const [bgImage, setBgImage] = useState(initialBg);
+
     const sceneRef = useRef(new THREE.Scene());
     const cameraRef = useRef(null);
     const rendererRef = useRef(null);
@@ -106,6 +109,7 @@ const VRMViewer = () => {
         '/images/2.gif',
         '/images/3.jpg',
         '/images/4.JPG',
+        '/images/nttu-lib.png',
         // '/images/5.PNG',
         // '/images/6.jpg',
         '/images/main-bg.png',
@@ -115,8 +119,10 @@ const VRMViewer = () => {
 
     const cycleToNextImage = () => {
         setBgImageIndex((prevIndex) => {
-            const newIndex = (prevIndex + 1) % imageList.length; // 循環切換
-            setBgImage(imageList[newIndex]);
+            const newIndex = (prevIndex + 1) % imageList.length;
+            const newImage = imageList[newIndex];
+            setBgImage(newImage);
+            localStorage.setItem('bgImage', newImage); // 儲存背景到 localStorage
             return newIndex;
         });
     };
@@ -433,7 +439,8 @@ const VRMViewer = () => {
 
     const resetToInitialBackground = () => {
         setBgImage(backgroundImage);
-        setBgImageIndex(-1); // 重置索引
+        setBgImageIndex(-1);
+        localStorage.removeItem('bgImage'); // 清除儲存的背景
     };
 
     const resetPage = () => {

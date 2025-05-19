@@ -32,7 +32,7 @@ export const ChatProvider = ({ children }) => {
                     msg.timestamp === timestamp ? { ...msg, visible: false } : msg
                 )
             );
-        }, 6000); // 60秒
+        }, 30000); // 60秒
     };
 
     // 清空聊天記錄
