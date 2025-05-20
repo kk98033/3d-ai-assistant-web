@@ -4,7 +4,7 @@ import './AssistantUI.css';
 import { FaMicrophone, FaCamera, FaQuestionCircle, FaFlag, FaMapSigns } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 
-const AssistantUI = ({ onNavigate, onAskAI }) => {
+const AssistantUI = ({ onNavigate, onAskAI, isThinking }) => {
     const allQuestions = [
         "資工系主要學什麼？",
         "一定要會寫程式才讀得來嗎？",
@@ -37,15 +37,18 @@ const AssistantUI = ({ onNavigate, onAskAI }) => {
         "成績怎麼算？",
         "需要考證照嗎？",
         "何時能參加實驗室？",
-        "畢業能走非工程職嗎？"
+        "畢業能走非工程職嗎？",
+        "英文有畢業門檻嗎"
     ];
 
     const [randomQuestions, setRandomQuestions] = useState([]);
 
     useEffect(() => {
-        const shuffled = [...allQuestions].sort(() => Math.random() - 0.5);
-        setRandomQuestions(shuffled.slice(0, 3));
-    }, []);
+        if (!isThinking) {
+            const shuffled = [...allQuestions].sort(() => Math.random() - 0.5);
+            setRandomQuestions(shuffled.slice(0, 3));
+        }
+    }, [isThinking]);
 
     const handleQuickAsk = (q) => {
         onAskAI?.(q); // 呼叫 AI API
@@ -65,13 +68,15 @@ const AssistantUI = ({ onNavigate, onAskAI }) => {
                 </button>
             </div>
 
-            <div className="faq-options">
-                {randomQuestions.map((q, index) => (
-                    <button key={index} className="faq-option" onClick={() => handleQuickAsk(q)}>
-                        {q}
-                    </button>
-                ))}
-            </div>
+            {!isThinking && (
+                <div className={`faq-options ${isThinking ? 'hidden' : ''}`}>
+                    {randomQuestions.map((q, index) => (
+                        <button key={index} className="faq-option" onClick={() => handleQuickAsk(q)}>
+                            {q}
+                        </button>
+                    ))}
+                </div>
+            )}
         </div>
     );
 };

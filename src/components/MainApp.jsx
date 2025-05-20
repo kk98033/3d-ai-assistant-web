@@ -1,5 +1,5 @@
-// src/components/MainApp.jsx
-import React, { useEffect, useState } from 'react';
+// src\components\MainApp.jsx
+import React, { useEffect, useState, useRef } from 'react';
 import { FaExpand, FaCompress } from 'react-icons/fa';
 import VRMViewer from './VRMViewer';
 import ChatBox from './ChatBox';
@@ -16,20 +16,64 @@ import { AnimationSystem } from '../utils/AnimationSystem';
 import { useChat } from '../context/ChatContext';
 import { useVRM } from '../context/VRMContext';
 import { syncMouthAnimation } from '../utils/syncMouthAnimation';
+import io from 'socket.io-client';
+
+const socket = io('http://210.240.160.29:6969');
+window.socket = socket;
 
 function MainApp() {
-    const { isLoading } = useLoading();
+    const { isLoading, showLoading, hideLoading } = useLoading();
     const [isFullScreen, setIsFullScreen] = useState(false);
     const [activePage, setActivePage] = useState(null);
-
     const { addMessage, cycleBackgroundImage } = useChat();
     const { currentVrmRef, loadAnimation, loadVRMAnimation } = useVRM();
-    const { showLoading, hideLoading } = useLoading(); // 控制 Loading 動畫
-
     const [showInput, setShowInput] = useState(false);
     const [inputText, setInputText] = useState('');
-
     const [showFullscreenPrompt, setShowFullscreenPrompt] = useState(false);
+    const [thinkingMessage, setThinkingMessage] = useState('');
+    const [isThinking, setIsThinking] = useState(false);
+    const [toolSteps, setToolSteps] = useState([]);
+    const audioChunksRef = useRef([]);
+
+    useEffect(() => {
+        socket.on('thinking_status', (msg) => {
+            console.log('is thinking')
+            setIsThinking(true);
+            setThinkingMessage(msg);
+        });
+
+        socket.on('bot_response', (data) => {
+            console.log(data)
+            setIsThinking(false);
+            setThinkingMessage('');
+            addMessage(data.text, 'bot');
+            setToolSteps(data.tools_used || []);
+        });
+
+        socket.on('audio_stream', (chunk) => {
+            audioChunksRef.current.push(chunk);
+        });
+
+        socket.on('audio_done', () => {
+            const blob = new Blob(audioChunksRef.current, { type: 'audio/ogg' });
+            const audioUrl = URL.createObjectURL(blob);
+            syncMouthAnimation(audioUrl, currentVrmRef.current, loadAnimation, loadVRMAnimation);
+            const audio = new Audio(audioUrl);
+            audio.play();
+            audioChunksRef.current = [];
+
+            // 停止顯示「思考中...」
+            setIsThinking(false);
+            setThinkingMessage('');
+        });
+
+        return () => {
+            socket.off('thinking_status');
+            socket.off('bot_response');
+            socket.off('audio_stream');
+            socket.off('audio_done');
+        };
+    }, [addMessage, currentVrmRef, loadAnimation, loadVRMAnimation]);
 
     useEffect(() => {
         const checkFullscreenState = () => {
@@ -40,8 +84,6 @@ function MainApp() {
                 document.msFullscreenElement;
 
             const wantsFullscreen = localStorage.getItem('fullscreenIntent') === 'true';
-
-            // 只有「曾經表示想要全螢幕」且「目前不是全螢幕」才提示
             if (wantsFullscreen && !isInFullscreen) {
                 setShowFullscreenPrompt(true);
             } else {
@@ -49,10 +91,7 @@ function MainApp() {
             }
         };
 
-        // 初次進入時檢查
         checkFullscreenState();
-
-        // 綁定全螢幕變化事件
         document.addEventListener('fullscreenchange', checkFullscreenState);
         document.addEventListener('webkitfullscreenchange', checkFullscreenState);
         document.addEventListener('mozfullscreenchange', checkFullscreenState);
@@ -87,7 +126,6 @@ function MainApp() {
         }
     };
 
-    // 監聽 i 鍵顯示/隱藏輸入框
     useEffect(() => {
         const handleKeyDown = (e) => {
             if (e.key === 'i') {
@@ -98,7 +136,6 @@ function MainApp() {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, []);
 
-    // 處理輸入送出
     const handleInputKeyDown = (e) => {
         if (e.key === 'Enter' && inputText.trim()) {
             sendTextQueryToAI(inputText.trim());
@@ -107,60 +144,12 @@ function MainApp() {
         }
     };
 
-    const sendTextQueryToAI = async (query) => {
+    const sendTextQueryToAI = (query) => {
         showLoading();
-        try {
-            const response = await fetch("/text_chat", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    text: query,
-                    generate_audio: true,
-                    tts_service: "local"
-                })
-            });
-
-            const data = await response.json();
-
-            const responseText = data.response;
-            const base64Audio = data.audio; // 這是後端給的 base64 字串
-
-            let audioUrl = null;
-
-            // 如果有音訊就轉成 Blob URL
-            if (base64Audio) {
-                const audioBlob = new Blob(
-                    [Uint8Array.from(atob(base64Audio), c => c.charCodeAt(0))],
-                    { type: "audio/wav" }
-                );
-                audioUrl = URL.createObjectURL(audioBlob);
-            }
-
-            // 加入訊息
-            addMessage(query, "user");
-            addMessage(responseText, "bot");
-
-            // 撥放動畫 & 語音
-            if (audioUrl) {
-                syncMouthAnimation(audioUrl, currentVrmRef.current, loadAnimation, loadVRMAnimation);
-            }
-
-            // 執行特定動畫條件
-            if (responseText.includes("幫你轉換背景")) {
-                cycleBackgroundImage();
-                const animationSystem = new AnimationSystem(loadAnimation, loadVRMAnimation);
-                animationSystem.playStartWithIdleAndSpecialAnimations();
-            }
-
-        } catch (error) {
-            console.error("❌ AI 查詢失敗:", error.message);
-        } finally {
-            hideLoading();
-        }
+        addMessage(query, 'user');
+        socket.emit('text_chat', { text: query });
+        hideLoading();
     };
-
 
     const renderPage = () => {
         switch (activePage) {
@@ -177,24 +166,26 @@ function MainApp() {
 
     return (
         <div className="App">
-            {activePage && (
-                <div className="overlay-page">
-                    {renderPage()}
-                </div>
-            )}
-
+            {activePage && <div className="overlay-page">{renderPage()}</div>}
             {isLoading && <LoadingOverlay show={isLoading} />}
             <button onClick={toggleFullScreen} className="fullscreen-toggle">
                 {isFullScreen ? <FaCompress size={20} /> : <FaExpand size={20} />}
             </button>
 
             <div className="vrm-container">
-                <AssistantUI onNavigate={setActivePage} onAskAI={sendTextQueryToAI} />
+                <AssistantUI
+                    onNavigate={setActivePage}
+                    onAskAI={sendTextQueryToAI}
+                    isThinking={isThinking}
+                />
             </div>
 
             <VRMViewer />
-            <ChatBox />
-
+            <ChatBox
+                isThinking={isThinking}
+                thinkingMessage={thinkingMessage}
+                toolSteps={toolSteps}
+            />
             <BottomBar />
 
             {showInput && (

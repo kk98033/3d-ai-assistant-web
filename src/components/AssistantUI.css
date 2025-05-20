@@ -121,3 +121,12 @@
 .mic-button:hover {
     transform: scale(1.1);
 }
+
+.faq-options {
+    transition: opacity 0.3s ease;
+}
+
+.faq-options.hidden {
+    opacity: 0;
+    pointer-events: none;
+}

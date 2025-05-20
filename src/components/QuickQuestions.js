@@ -1,3 +1,4 @@
+// src\components\QuickQuestions.js
 import React from 'react';
 import './QuickQuestions.css';
 import { uploadAndProcessAudio } from '../api/voiceChatAPI';
