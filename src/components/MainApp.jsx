@@ -19,13 +19,14 @@ import { syncMouthAnimation } from '../utils/syncMouthAnimation';
 import io from 'socket.io-client';
 
 const socket = io('http://210.240.160.29:6969');
+// const socket = io('http://192.168.0.233:6969');
 window.socket = socket;
 
 function MainApp() {
     const { isLoading, showLoading, hideLoading } = useLoading();
     const [isFullScreen, setIsFullScreen] = useState(false);
     const [activePage, setActivePage] = useState(null);
-    const { addMessage, cycleBackgroundImage } = useChat();
+    const { addMessage, cycleBackgroundImage, updateLastAIMessage } = useChat();
     const { currentVrmRef, loadAnimation, loadVRMAnimation } = useVRM();
     const [showInput, setShowInput] = useState(false);
     const [inputText, setInputText] = useState('');
@@ -43,13 +44,27 @@ function MainApp() {
         });
 
         socket.on('bot_response', (data) => {
-            console.log(data)
+            console.log('[debug socket] bot_response: ', data)
             setIsThinking(false);
             setThinkingMessage('');
-            addMessage(data.text, 'bot');
-            setToolSteps(data.tools_used || []);
+            // addMessage(data.text, 'bot');
+            // setToolSteps(data.tools_used || []);
         });
 
+        socket.on('thought_step', (data) => {
+            console.log('[debug socket] thought_step: ', data);
+        
+            let finalText = '';
+            if (data.thought) {
+                finalText += `Thought: ${data.thought}\n`;
+            }
+            // finalText += `Action: ${data.action}\n`;
+            // finalText += `Action Input: ${JSON.stringify(data.tool_input)}\n`;
+            finalText += `參考資料：${data.observation}`;  // 加上「參考資料：」標籤
+        
+            addMessage(finalText, 'ai', 'thought_bundle');
+        });        
+    
         socket.on('audio_stream', (chunk) => {
             audioChunksRef.current.push(chunk);
         });
@@ -72,6 +87,7 @@ function MainApp() {
             socket.off('bot_response');
             socket.off('audio_stream');
             socket.off('audio_done');
+            socket.off('thought_step');
         };
     }, [addMessage, currentVrmRef, loadAnimation, loadVRMAnimation]);
 
@@ -138,18 +154,100 @@ function MainApp() {
 
     const handleInputKeyDown = (e) => {
         if (e.key === 'Enter' && inputText.trim()) {
-            sendTextQueryToAI(inputText.trim());
+            // sendTextQueryToAI(inputText.trim());
+            sendTextQueryToAI_Stream(inputText.trim());
+
             setInputText('');
             setShowInput(false);
         }
     };
 
     const sendTextQueryToAI = (query) => {
-        showLoading();
-        addMessage(query, 'user');
-        socket.emit('text_chat', { text: query });
-        hideLoading();
+        sendTextQueryToAI_Stream(query);
+        // console.log('[DEBBUG] query')
+        // // addMessage(query, 'user');
+        // socket.emit('text_chat', { text: query });
+        // showLoading();
+        // addMessage(query, 'user', 'user_question');
+        // hideLoading();
     };
+
+    const sendTextQueryToAI_Stream = (query) => {
+        // 新增使用者訊息
+        addMessage(query, 'user', 'user_question');
+    
+        // 新增 AI 空白訊息並取得 timestamp
+        // const aiTimestamp = addMessage('', 'ai', 'ai_response');
+    
+        // let streamedResponse = '';
+    
+        let streamedResponse = '';
+        let aiTimestamp = null;
+        let inCodeBlock = false;
+
+        socket.off('partial_response');
+    
+        socket.on('partial_response', (data) => {
+            const rawText = data.text;
+        
+            if (rawText.includes('```')) {
+                const parts = rawText.split('```');
+        
+                parts.forEach((part, idx) => {
+                    const cleanedPart = part.replace(/`/g, ''); // 實際顯示前移除所有 `
+        
+                    if (idx % 2 === 0) {
+                        // 普通段落
+                        if (aiTimestamp === null) {
+                            aiTimestamp = addMessage(cleanedPart, 'ai', 'ai_response');
+                            streamedResponse = cleanedPart;
+                        } else {
+                            streamedResponse += cleanedPart;
+                            updateLastAIMessage(streamedResponse, aiTimestamp);
+                        }
+                    } else {
+                        // 新開 code block 段落
+                        inCodeBlock = !inCodeBlock;
+                        aiTimestamp = addMessage(cleanedPart, 'ai', 'ai_response');
+                        streamedResponse = cleanedPart;
+                    }
+                });
+            } else {
+                // 沒有 ```，就續寫目前聊天框
+                const cleanedText = rawText.replace(/`/g, '');  // 實際顯示前移除所有 `
+        
+                if (aiTimestamp === null) {
+                    aiTimestamp = addMessage(cleanedText, 'ai', 'ai_response');
+                    streamedResponse = cleanedText;
+                } else {
+                    streamedResponse += cleanedText;
+                    updateLastAIMessage(streamedResponse, aiTimestamp);
+                }
+            }
+        });
+        
+        
+    
+        socket.once('bot_response', () => {
+            setIsThinking(false);
+            setThinkingMessage('');
+        });
+    
+        socket.emit('text_chat_stream', { text: query });
+    };
+    
+    
+    // const updateLastAIMessage = (newText) => {
+    //     setMessages((prevMessages) => {
+    //         const updatedMessages = [...prevMessages];
+    //         const lastIndex = updatedMessages.map(m => m.role).lastIndexOf('ai');
+    //         if (lastIndex !== -1) {
+    //             updatedMessages[lastIndex].text = newText;
+    //         }
+    //         return updatedMessages;
+    //     }); 
+    // }; 
+
 
     const renderPage = () => {
         switch (activePage) {

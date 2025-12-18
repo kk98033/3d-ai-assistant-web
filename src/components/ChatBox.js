@@ -33,14 +33,16 @@ const ChatBox = ({ isThinking, thinkingMessage, toolSteps }) => {
     return (
         <div className={`chat-box ${allHidden ? 'hidden' : ''}`}>
             <div className="chat-history">
-                {chatHistory.map((msg, index) => (
-                    <div
-                        key={index}
-                        className={`chat-message ${msg.sender} ${msg.visible ? '' : 'fade-out'}`}
-                    >
-                        {msg.text}
-                    </div>
-                ))}
+            {chatHistory.map((msg, index) => (
+    <div
+        key={index}
+        className={`chat-message ${msg.sender} ${msg.visible ? '' : 'fade-out'} ${msg.type === 'thought_bundle' ? 'thought' : ''}`}
+    >
+        <pre style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{msg.text}</pre>
+    </div>
+))}
+
+
                 {showSteps && toolSteps.length > 0 && (
                     <div className="chat-message steps">
                         {toolSteps.map((step, idx) => (

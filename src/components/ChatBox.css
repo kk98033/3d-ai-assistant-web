@@ -223,3 +223,54 @@
     font-weight: 400;
     font-size: 18px;
 }
+
+.thought-step {
+    color: #9b59b6;
+    /* 紫色 */
+    font-style: italic;
+    margin: 4px 0;
+}
+
+.tool-observation {
+    color: #2ecc71;
+    /* 綠色 */
+    font-weight: bold;
+    margin: 4px 0;
+}
+
+.message {
+    padding: 10px 14px;
+    margin: 6px 0;
+    border-radius: 10px;
+    white-space: pre-wrap;
+}
+
+.message.thought {
+    background-color: #f3e5f5;
+    color: #6a1b9a;
+}
+
+.message.tool {
+    background-color: #e8f5e9;
+    color: #1b5e20;
+}
+
+.chat-bubble.thought {
+    background-color: #f3e5f5;
+    /* 淡紫色 */
+    color: #4a148c;
+    /* 深紫色字 */
+    white-space: pre-wrap;
+}
+
+.chat-message.thought {
+    background-color: rgba(34, 197, 94, 0.15); /* 半透明綠 */
+    border-left: 4px solid #22c55e;            /* 明亮綠邊條 */
+    color: #22c55e;                             /* 明亮綠字（Tailwind green-500） */
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-weight: 500;
+    backdrop-filter: blur(2px);
+}

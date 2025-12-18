@@ -19,22 +19,34 @@ export const ChatProvider = ({ children }) => {
     ];
 
     // 新增聊天消息
-    const addMessage = (message, sender) => {
+    const addMessage = (message, sender, type = 'normal') => {
         const timestamp = Date.now();
-        const newMessage = { text: message, sender, timestamp, visible: true };
-
+        const newMessage = { text: message, sender, timestamp, visible: true, type };
+    
         setChatHistory((prev) => [...prev, newMessage]);
-
-        // 一分鐘後隱藏這個訊息
+    
         setTimeout(() => {
             setChatHistory((prev) =>
                 prev.map((msg) =>
                     msg.timestamp === timestamp ? { ...msg, visible: false } : msg
                 )
             );
-        }, 30000); // 60秒
-    };
+        }, 30000);
+    
+        return timestamp;
+    };    
 
+    // 更新最後一則 AI 訊息（用於 stream_chat）
+    const updateLastAIMessage = (newText, timestamp) => {
+        setChatHistory((prevMessages) => {
+            return prevMessages.map((msg) =>
+                msg.sender === 'ai' && msg.timestamp === timestamp
+                    ? { ...msg, text: newText }
+                    : msg
+            );
+        });
+    };
+         
     // 清空聊天記錄
     const clearMessages = () => {
         setChatHistory([]);
@@ -54,7 +66,8 @@ export const ChatProvider = ({ children }) => {
                 addMessage,
                 clearMessages,
                 cycleBackgroundImage,
-                bgImageIndex, // 傳遞背景索引
+                updateLastAIMessage,
+                bgImageIndex,
                 imageList,
             }}
         >
